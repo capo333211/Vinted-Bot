@@ -486,13 +486,15 @@ while True:
                 m_prezzo = re.search(r"(\d+)\s*(?:€|euro|eur)", resto, re.IGNORECASE)
                 max_prezzo = float(m_prezzo.group(1)) if m_prezzo else None
                 parola = re.sub(r"\d+\s*(?:€|euro|eur)", "", resto, flags=re.IGNORECASE).strip()
-                if not parola: continue
+                if not parola:
+                   invia(chat, "🔧 <b>RICERCA IN AGGIORNAMENTO</b>, Tornerà presto!😉")
+                   continue
+                   att = f"🔧 <b>RICERCA IN AGGIORNAMENTO</b>..."
+                   invia(chat, att)
+                   continue
                 quante = conta_richiesta(parola)
                 if quante >= 5:
                     invia(chat, f"🔥🔥 <b>RICHIESTISSIMO!</b> 🔥🔥\n{parola} cercato {quante} volte!")
-                    att = f"🔧 <b>RICERCA IN AGGIORNAMENTO</b> 🔧\n\n✨ Tornerà presto! ✨\n\nNel frattempo usa gli Annunci Community. 🙏"
-                    invia(chat, att)
-                    continue
                 trovati = []
                 parole_c_list = [w.lower() for w in parola.split() if len(w) >= 1]
                 for ann in annunci:
