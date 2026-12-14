@@ -490,9 +490,9 @@ while True:
                 quante = conta_richiesta(parola)
                 if quante >= 5:
                     invia(chat, f"🔥🔥 <b>RICHIESTISSIMO!</b> 🔥🔥\n{parola} cercato {quante} volte!")
-               att = f"🔧 <b>RICERCA IN AGGIORNAMENTO</b> 🔧\n\nTornerà presto! Nel frattempo usa gli Annunci Community. 🙏"
-                invia(chat, att)
-                return
+                    att = f"🔧 <b>RICERCA IN AGGIORNAMENTO</b> 🔧\n\n✨ Tornerà presto! ✨\n\nNel frattempo usa gli Annunci Community. 🙏"
+                    invia(chat, att)
+                    return
                 trovati = []
                 parole_c_list = [w.lower() for w in parola.split() if len(w) >= 1]
                 for ann in annunci:
