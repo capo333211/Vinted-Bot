@@ -490,10 +490,9 @@ while True:
                 quante = conta_richiesta(parola)
                 if quante >= 5:
                     invia(chat, f"🔥🔥 <b>RICHIESTISSIMO!</b> 🔥🔥\n{parola} cercato {quante} volte!")
-                att = f"✨ <b>RICERCA IN CORSO</b> ✨\n━━━━━━━━━━━━━━━━━━━\n🔍 {parola}\n"
-                if max_prezzo: att += f"💰 <b>Prezzo massimo: {int(max_prezzo)}€</b>\n"
-                att += "🎯 Solo quella cosa, precisa\n🎯 Cerco su Vinted + eBay + Community..."
-                invia(chat, "🔧 Ricerca in aggiornamento, tornerà presto! Nel frattempo usa gli Annunci Community. 🙏") return
+               att = f"🔧 <b>RICERCA IN AGGIORNAMENTO</b> 🔧\n\nTornerà presto! Nel frattempo usa gli Annunci Community. 🙏"
+                invia(chat, att)
+                return
                 trovati = []
                 parole_c_list = [w.lower() for w in parola.split() if len(w) >= 1]
                 for ann in annunci:
