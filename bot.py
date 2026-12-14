@@ -29,18 +29,47 @@ print("BOT ACCESO - ESTETICO + CREDITI")
 # ID ESCLUSO DALLA CLASSIFICA
 ESCLUSI_ID = ["1224214639"]  # @pictoresellofficial
 
+import urllib.request
+import json as _json2
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY", "")
+def _sb_headers():
+    return {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Content-Type": "application/json", "Prefer": "return=representation"}
 def carica(nome, default):
-    if os.path.exists(nome):
+    if not SUPABASE_URL or not SUPABASE_KEY:
         try:
-            with open(nome, "r", encoding="utf-8") as f: return json.load(f)
-        except: return default
+            if os.path.exists(nome):
+                with open(nome, "r", encoding="utf-8") as f:
+                    return _json2.load(f)
+        except: pass
+        return default
+    try:
+        req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/bot_data?key=eq.{nome}", headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            rows = _json2.loads(r.read().decode())
+            if rows:
+                return rows[0].get("data", default)
+    except: pass
     return default
 def salva(nome, data):
     try:
-        with open(nome, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, indent=2)
-    except:
-        pass
-
+        if os.path.exists(nome):
+            pass
+    except: pass
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        try:
+            with open(nome, "w", encoding="utf-8") as f:
+                _json2.dump(data, f, ensure_ascii=False, indent=2)
+        except: pass
+        return
+    try:
+        payload = _json2.dumps({"key": nome, "data": data}).encode()
+        req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/bot_data?on_conflict=key", data=payload, headers={**_sb_headers(), "Prefer": "resolution=merge-duplicates,return=representation"}, method="POST")
+        with urllib.request.urlopen(req, timeout=10) as r:
+            r.read()
+    except Exception as e:
+        print("Errore salva Supabase:", e)
+        
 premium = carica("premium.json", {})
 annunci = carica("annunci.json", [])
 richieste = carica("richieste.json", {})
