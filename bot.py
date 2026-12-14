@@ -183,66 +183,47 @@ def prezzo_troppo_basso(titolo, prezzo):
     if "lego" in low: return prezzo < 5
     return prezzo < 3
 
-def cerca_vinted(parola, max_prezzo=None, limite=20):
-    parole_cerca = [w.lower() for w in parola.split() if len(w) > 1]
+def cerca_vinted(parola, max_prezzo=None, limite=30):
     risultati = []
-    parole_da_cercare = [parola]
-    if "lv" in parole_cerca:
-        parole_da_cercare.append(parola.replace("lv", "louis vuitton"))
-    if "louis" in parole_cerca:
-        parole_da_cercare.append(parola.replace("louis vuitton", "lv"))
     try:
         import requests as _rq
         s = _rq.Session()
         s.headers.update({
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
             "Accept": "application/json, text/plain, */*",
-            "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
+            "Accept-Language": "it-IT,it;q=0.9",
             "Referer": "https://www.vinted.it/",
         })
-        # Prende i cookie come fa il browser vero
-        try:
-            s.get("https://www.vinted.it/", timeout=15)
-        except: pass
-        for parola_search in parole_da_cercare:
+        print(f"Vinted cerca: {parola}")
+        api_url = f"https://www.vinted.it/api/v2/catalog/items?page=1&per_page=40&search_text={parola.replace(' ', '%20')}&order=newest_first"
+        r = s.get(api_url, timeout=6)
+        print(f"Vinted API status {r.status_code}")
+        if r.status_code != 200:
+            return risultati
+        data = r.json()
+        items = data.get("items", [])
+        print(f"Vinted trovati: {len(items)}")
+        for item in items:
             if len(risultati) >= limite: break
-            print(f"Vinted cerca: {parola_search}")
-            for pagina in [1, 2]:
-                if len(risultati) >= limite: break
-                try:
-                    api_url = f"https://www.vinted.it/api/v2/catalog/items?page={pagina}&per_page=40&search_text={parola_search.replace(' ', '%20')}&order=newest_first"
-                    r = s.get(api_url, timeout=20)
-                    if r.status_code != 200:
-                        print(f"Vinted API status {r.status_code}")
-                        continue
-                    data = r.json()
-                    items = data.get("items", [])
-                    print(f"Vinted pagina {pagina} trovati: {len(items)}")
-                    for item in items:
-                        if len(risultati) >= limite: break
-                        try:
-                            titolo = item.get("title", "")
-                            prezzo_raw = item.get("price", "0")
-                            prezzo = float(str(prezzo_raw).replace(",", "."))
-                            if max_prezzo and prezzo > max_prezzo: continue
-                            if not titolo: continue
-                            foto = ""
-                            ph = item.get("photo") or {}
-                            if isinstance(ph, dict):
-                                foto = ph.get("url", "") or ""
-                            user = item.get("user") or {}
-                            venditore = user.get("login", "sconosciuto") if isinstance(user, dict) else "sconosciuto"
-                            feedback = user.get("feedback_count", 0) if isinstance(user, dict) else 0
-                            link = item.get("url", "") or f"https://www.vinted.it{item.get('path','')}"
-                            risultati.append({"titolo": titolo, "prezzo": prezzo, "link": link, "foto": foto, "venditore": venditore, "feedback": feedback})
-                        except: continue
-                except Exception as e:
-                    print(f"Errore Vinted pagina: {e}")
-                    continue
+            try:
+                titolo = item.get("title", "")
+                prezzo = float(str(item.get("price", "0")).replace(",", "."))
+                if max_prezzo and prezzo > max_prezzo: continue
+                if not titolo: continue
+                foto = ""
+                ph = item.get("photo") or {}
+                if isinstance(ph, dict):
+                    foto = ph.get("url", "") or ""
+                user = item.get("user") or {}
+                venditore = user.get("login", "sconosciuto") if isinstance(user, dict) else "sconosciuto"
+                feedback = user.get("feedback_count", 0) if isinstance(user, dict) else 0
+                link = item.get("url", "") or f"https://www.vinted.it{item.get('path','')}"
+                risultati.append({"titolo": titolo, "prezzo": prezzo, "link": link, "foto": foto, "venditore": venditore, "feedback": feedback})
+            except: continue
     except Exception as e:
         print(f"Errore cerca_vinted: {e}")
     return risultati
-
+    
 def cerca_ebay(parola, max_prezzo=None, limite=12):
     parole_cerca = [w.lower() for w in parola.split() if len(w) >= 1]
     risultati = []
