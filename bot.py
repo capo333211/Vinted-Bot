@@ -218,62 +218,14 @@ def cerca_vinted(parola, max_prezzo=None, limite=30):
                 venditore = user.get("login", "sconosciuto") if isinstance(user, dict) else "sconosciuto"
                 feedback = user.get("feedback_count", 0) if isinstance(user, dict) else 0
                 link = item.get("url", "") or f"https://www.vinted.it{item.get('path','')}"
-                risultati.append({"titolo": titolo, "prezzo": prezzo, "link": link, "foto": foto, "venditore": venditore, "feedback": feedback})
+                risultati.append((titolo, prezzo, link, foto))
             except: continue
     except Exception as e:
         print(f"Errore cerca_vinted: {e}")
     return risultati
     
 def cerca_ebay(parola, max_prezzo=None, limite=12):
-    parole_cerca = [w.lower() for w in parola.split() if len(w) >= 1]
-    risultati = []
-    with sync_playwright() as p:
-        br = p.chromium.launch(headless=True)
-        pg = br.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36")
-        try:
-            url_ebay = f"https://www.ebay.it/sch/i.html?_nkw={quote_plus(parola)}&_sop=10"
-            if max_prezzo: url_ebay += f"&_udhi={int(max_prezzo)}"
-            pg.goto(url_ebay, timeout=30000)
-            pg.wait_for_timeout(4000)
-            for _ in range(2):
-                pg.mouse.wheel(0, 2500); pg.wait_for_timeout(1000)
-            items = pg.query_selector_all('li.s-item')
-            visti = set()
-            for card in items:
-                try:
-                    link_el = card.query_selector('a.s-item__link')
-                    if not link_el: continue
-                    href = link_el.get_attribute("href")
-                    if not href or href in visti: continue
-                    visti.add(href)
-                    title_el = card.query_selector('.s-item__title')
-                    titolo = title_el.inner_text().strip()[:150] if title_el else ""
-                    if not titolo or "Shop on eBay" in titolo: continue
-                    price_el = card.query_selector('.s-item__price')
-                    if not price_el: continue
-                    txt_prezzo = price_el.inner_text()
-                    m = re.search(r"(\d{1,3}(?:[.,]\d{3})*|\d+)[.,](\d{2})", txt_prezzo)
-                    if m: prezzo = float((m.group(1).replace(".", "").replace(",", "") + "." + m.group(2)))
-                    else:
-                        m2 = re.search(r"(\d+)", txt_prezzo)
-                        if not m2: continue
-                        prezzo = float(m2.group(1))
-                    if prezzo <= 0 or prezzo > 10000: continue
-                    if max_prezzo and prezzo > max_prezzo: continue
-                    if prezzo_troppo_basso(titolo, prezzo): continue
-                    img = card.query_selector('img.s-item__image-img')
-                    foto = img.get_attribute("src") if img else None
-                    if foto and "s-l64" in foto: foto = foto.replace("s-l64", "s-l500")
-                    if not match_preciso(titolo.lower(), parole_cerca): continue
-                    if not categoria_giusta(titolo, parole_cerca): continue
-                    if any(x[2] == href for x in risultati): continue
-                    risultati.append((titolo, prezzo, href, foto))
-                    if len(risultati) >= limite: break
-                except: continue
-        except Exception as e:
-            print("Errore eBay:", e)
-        br.close()
-    return risultati
+    return []
 
 def manda_vetrina(chat, ann, numero=""):
     titolo = pulisci(ann["titolo"]).upper()
