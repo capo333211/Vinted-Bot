@@ -3,7 +3,7 @@ from urllib.parse import quote_plus
 from datetime import datetime, timedelta
 from playwright.sync_api import sync_playwright
 
-TOKEN = "9191375392:AAHX1JIYNXjc8CbdWa5JfirDeORVC-didEE"
+TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = 8555295746
 URL = f"https://api.telegram.org/bot{TOKEN}"
 offset = 0
