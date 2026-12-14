@@ -492,7 +492,7 @@ while True:
                     invia(chat, f"🔥🔥 <b>RICHIESTISSIMO!</b> 🔥🔥\n{parola} cercato {quante} volte!")
                     att = f"🔧 <b>RICERCA IN AGGIORNAMENTO</b> 🔧\n\n✨ Tornerà presto! ✨\n\nNel frattempo usa gli Annunci Community. 🙏"
                     invia(chat, att)
-                    return
+                    continue
                 trovati = []
                 parole_c_list = [w.lower() for w in parola.split() if len(w) >= 1]
                 for ann in annunci:
