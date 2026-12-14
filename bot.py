@@ -493,9 +493,7 @@ while True:
                 att = f"✨ <b>RICERCA IN CORSO</b> ✨\n━━━━━━━━━━━━━━━━━━━\n🔍 {parola}\n"
                 if max_prezzo: att += f"💰 <b>Prezzo massimo: {int(max_prezzo)}€</b>\n"
                 att += "🎯 Solo quella cosa, precisa\n🎯 Cerco su Vinted + eBay + Community..."
-                invia(chat, att)
-                    invia(chat, "🔧 Ricerca in aggiornamento, tornerà presto! Nel frattempo usa gli Annunci Community. 🙏")
-    return
+                invia(chat, "🔧 Ricerca in aggiornamento, tornerà presto! Nel frattempo usa gli Annunci Community. 🙏") return
                 trovati = []
                 parole_c_list = [w.lower() for w in parola.split() if len(w) >= 1]
                 for ann in annunci:
